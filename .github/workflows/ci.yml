@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run openapi:check
+      - run: docker compose config --quiet
+        env:
+          POSTGRES_PASSWORD: ci_synthetic_only
+      - run: docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml up -d --build --wait
+        env:
+          POSTGRES_PASSWORD: ci_synthetic_only
+      - run: python3 tests/e2e/integration.py
+        env:
+          BASE_URL: http://127.0.0.1:3489
+          COMPOSE_PROJECT_NAME: resolvedesk-ci
+      - if: always()
+        run: docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml logs --tail=100 && docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml down
+        env:
+          POSTGRES_PASSWORD: ci_synthetic_only

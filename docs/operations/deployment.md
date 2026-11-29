@@ -1,0 +1,3 @@
+# Implantação e rollback
+
+A implantação pública não foi realizada. Para um host autorizado, configurar HTTPS no proxy e restringir acesso de escrita ou toda a demonstração, com credencial entregue ao avaliador por canal separado. Usar imagens versionadas, backup antes de migration relevante e `prisma migrate deploy` com compatibilidade reversa. Não copiar `.env` para o repositório. Verificar `/health/ready` internamente e testar criação e consulta pelo proxy. Em falha, retornar as imagens anteriores e validar saúde; não reverter dados automaticamente. O workflow local de CI não possui deploy fictício.
