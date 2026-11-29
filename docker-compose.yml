@@ -1,7 +1,7 @@
 name: resolvedesk
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac
     environment:
       POSTGRES_DB: resolvedesk
       POSTGRES_USER: resolvedesk
@@ -15,7 +15,7 @@ services:
       retries: 10
     networks: [internal]
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
     command: ["redis-server", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -29,7 +29,7 @@ services:
       dockerfile: apps/backend/Dockerfile
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://resolvedesk:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/resolvedesk?schema=public
+      DATABASE_URL: postgresql://resolvedesk:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/resolvedesk?schema=public&connect_timeout=3
       REDIS_URL: redis://redis:6379
       REDIS_TIMEOUT_MS: ${REDIS_TIMEOUT_MS:-300}
     depends_on:
@@ -53,7 +53,7 @@ services:
       retries: 5
     networks: [internal]
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     ports:
       - "127.0.0.1:3488:80"
     volumes:

@@ -5,3 +5,7 @@ node_modules
 coverage
 playwright-report
 *.tsbuildinfo
+apps/backend/src/generated/
+
+test-results/
+docs/evidence/playwright-results.json

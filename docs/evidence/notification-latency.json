@@ -1,0 +1,9 @@
+{
+  "source": "logs estruturados do backend do Compose resolvedesk-ci",
+  "sampleCount": 56,
+  "p95Ms": 6.0,
+  "maxMs": 12.0,
+  "targetMs": 2000,
+  "targetMet": true,
+  "limitations": "Somente eventos recebidos e persistidos neste ambiente local saudável; não mede entrega garantida nem perda durante desconexão."
+}

@@ -1,0 +1,15 @@
+
+> test:browser
+> playwright test
+
+
+Running 6 tests using 1 worker
+
+  ✓  1 [desktop] › tests/browser/flow.spec.ts:3:1 › fluxo de chamado e navegação (1.5s)
+  ✓  2 [desktop] › tests/browser/flow.spec.ts:53:1 › validação e teclado do modal (715ms)
+  ✓  3 [desktop] › tests/browser/flow.spec.ts:72:1 › paginação real de notificações (900ms)
+  ✓  4 [mobile] › tests/browser/flow.spec.ts:3:1 › fluxo de chamado e navegação (1.5s)
+  ✓  5 [mobile] › tests/browser/flow.spec.ts:53:1 › validação e teclado do modal (668ms)
+  ✓  6 [mobile] › tests/browser/flow.spec.ts:72:1 › paginação real de notificações (809ms)
+
+  6 passed (8.1s)

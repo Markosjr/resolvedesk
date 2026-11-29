@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-11-29T23:07:10.161657+00:00",
+  "environment": {
+    "os": "Linux-6.17.0-41-generic-x86_64-with-glibc2.42",
+    "python": "3.13.13",
+    "url": "http://127.0.0.1:3489/api/v1/dashboard/resumo"
+  },
+  "requestedDurationSeconds": 600.0,
+  "durationSeconds": 600.0,
+  "targetRequestsPerSecond": 5.0,
+  "samples": 2999,
+  "statusCounts": {
+    "200": 2999
+  },
+  "p95Ms": 4.225,
+  "medianMs": 3.689,
+  "failures": 0,
+  "validResponseRatio": 1.0,
+  "dashboardLatencyTargetMet": true,
+  "tenMinuteResponseTargetEvaluated": true,
+  "responseRatioTargetMet": true,
+  "limitations": "Carga local sequencial, dados sintéticos; não comprova disponibilidade mensal nem capacidade concorrente de produção."
+}

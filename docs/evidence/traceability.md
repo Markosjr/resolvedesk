@@ -1,25 +1,38 @@
-# Matriz de rastreabilidade
+# Matriz de rastreabilidade local
 
-Evidências locais de 29/11/2026. ID local não representa Jira. Ver [relatório de implementação](implementation-report.md) para comandos, ambiente e limites.
+Data: 29/11/2026.
+Fonte de requisitos: `ResolveDesk_PRD.md`, preservado integralmente.
+Implementação na branch `feat/implementacao-local`; o commit da evidência é obtido com `git log -1 -- docs/evidence/traceability.md`.
+Resultados e comandos em [implementation-report.md](implementation-report.md).
+IDs de gestão locais não representam issues Jira.
 
-| Critério | Requisito | Código/documento | Verificação local | Estado e pendência |
-|---|---|---|---|---|
-| ARQ01 | Arquitetura | `docs/architecture/c4-context.md`, `c4-container.md`, `docs/adr/`, `docs/quality/quality-scenarios.md` | revisão de arquivos | Documentado; diagrama Mermaid não validado em renderizador externo |
-| ARQ02 | DDD | `apps/backend/src/domain.ts`, `app.ts`, `docs/architecture/context-map.md`, `domain-model.md` | unitário Status/Prioridade e integração histórico | Implementado; fronteiras lógicas no monólito |
-| ARQ03 | API/dados | `apps/backend/prisma/`, `docs/openapi.json`, ADR 002 | migrations no Compose e `openapi:check` | Validado localmente |
-| ARQ04 | Resiliência/observabilidade | `apps/backend/src/infra.ts`, `metrics.ts`, `docs/quality/` | Redis parado/reiniciado, health degraded, API 200 | Parcial: SLO de 10 min não medido |
-| ARQ05 | Entrega contínua | `.github/workflows/ci.yml`, `docs/operations/` | `docker compose` e comandos CI locais | Pipeline GitHub e deploy público não executados |
-| BE01 | Cache Redis | `apps/backend/src/app.ts`, `infra.ts` | MISS, TTL, DEL, resumo atualizado, fallback | Validado em Redis real local |
-| BE02 | Pub/Sub | `apps/backend/src/infra.ts` | publish/consume, notificação, dedup, recuperação | Validado localmente; perda em desconexão é limite conhecido |
-| BE03 | Compose/Nginx | `docker-compose.yml`, `nginx/`, Dockerfiles | cinco serviços saudáveis; proxy 3488 e projeto de teste 3489 | Validado localmente |
-| BE04 | API/boas práticas | DTOs, controllers, domínio e logs em `apps/backend/src` | 400/404/409, histórico e teste UI | Validado localmente com limites documentados |
-| TF01 | Jira | `docs/management/cynefin.md` | nenhum acesso Jira | Pendente: projeto/issues reais |
-| TF02 | Cynefin | `docs/management/cynefin.md` | análise documentada | Documentado, sem gestão externa |
-| TF03 | Planejamento | `docs/management/releases.md` | backlog com IDs locais | Parcial: Jira, tags/releases e deploy não concluídos |
-| RF01 | Criar | `app.ts`, `dto.ts`, `main.tsx` | POST 201, inválido 400, UI mobile | Validado localmente |
-| RF02 | Listar/pesquisar | `app.ts`, `main.tsx` | busca/filtros/paginação API e UI | Validado localmente |
-| RF03 | Detalhe/atualizar | `app.ts`, `main.tsx` | GET/PATCH, 404/409, responsável null, concorrência otimista no código | Validado fluxo; corrida concorrente não medida separadamente |
-| RF04 | Kanban | `main.tsx` | quadro responsivo, carregamento paginado completo | Implementado; inspeção visual desktop/mobile |
-| RF05 | Dashboard | `app.ts`, `infra.ts`, `main.tsx` | TTL/DEL e fallback | Validado localmente |
-| RF06 | Notificações | `infra.ts`, `app.ts`, `main.tsx` | Pub/Sub persistente, polling UI | Validado localmente, sem garantia de entrega |
-| RF07 | Histórico | `app.ts`, `main.tsx` | criação, alterações, mesmo status sem duplicação | Validado localmente |
+| Critério | Pontos | Implementação / documento | Teste / evidência | Estado e limite |
+|---|---:|---|---|---|
+| ARQ01 | 0,5 | `docs/architecture/`, `docs/adr/`, `docs/quality/quality-scenarios.md` | [Contexto renderizado](c4-context.svg), [Containers renderizado](c4-container.svg), cenários mensuráveis | Documentado e renderizado localmente |
+| ARQ02 | 1,0 | `apps/backend/src/domain.ts`, `events.ts`, `atendimento/`, `notificacoes/`; Context Map e modelo de domínio | 45 testes unitários incluindo transições, agregado e serviços; concorrência real | Implementado e validado localmente |
+| ARQ03 | 0,5 | `apps/backend/prisma/`, `prisma.config.ts`, `docs/openapi.json`, ADR 002 | Migration real, Swagger, `openapi:check`, integração REST | Validado localmente |
+| ARQ04 | 0,5 | `infrastructure/`, `infra.ts`, consumidor, métricas e `docs/quality/` | Breaker/retry unitários, Redis parado/recuperado; [janela de 10 min](dashboard-10min.json), [latência de notificação](notification-latency.json) | Medido localmente; não comprova operação em produção |
+| ARQ05 | 0,5 | `.github/workflows/ci.yml`, `docs/operations/` | Comandos locais passaram | Parcial: execução remota, deploy e exercício de rollback pendentes |
+| BE01 | 1,0 | `atendimento/service.ts`, `infra.ts` | Integração HIT/MISS/TTL/DEL/fallback, cache corrompido unitário | Validado com Redis real |
+| BE02 | 0,5 | `events.ts`, `notificacoes/consumer.ts` e repositório | Eventos persistidos e visíveis na UI, deduplicação por eventId, logs correlacionados | Validado localmente; Pub/Sub não é durável |
+| BE03 | 1,0 | Compose, Dockerfiles e `nginx/` | Cinco serviços saudáveis, proxy 3488 e ambiente de teste 3489, imagens por digest | Validado localmente; somente Nginx publica porta |
+| BE04 | 0,5 | DTOs, domínio, controllers, logs, métricas e repositórios | 400/404/409, histórico transacional, conflito concorrente, CI local e auditoria sem alertas | Validado localmente |
+| TF01 | 1,0 | `docs/management/` contém apenas planejamento local | Nenhuma evidência Jira real | Pendente de acesso e execução real no Jira |
+| TF02 | 1,0 | `docs/management/cynefin.md` | Justificativa Complicado, Kanban e feedback incremental | Documentado; sem fabricação de histórico |
+| TF03 | 1,0 | `docs/management/releases.md`, commits incrementais reais | Backlog e dependências locais | Parcial: Jira e tags/releases aprovadas pendentes |
+
+## Requisitos funcionais
+
+| Requisito | Implementação | Verificação |
+|---|---|---|
+| RF01 Criar | Agregado Chamado, DTO, caso de uso e formulário | POST 201, servidor gera ID/data/status, inválidos 400, Playwright desktop/mobile |
+| RF02 Listar/pesquisar | Repositório de Atendimento e interface | Busca, filtros e paginação pela API; busca e filtros no navegador |
+| RF03 Consultar/atualizar | Serviço/repositório transacional e detalhe | 404/409, atribuição, remoção com null, versionamento e corrida concorrente |
+| RF04 Kanban | Interface em `apps/frontend/src/main.tsx` | Quatro colunas, seletor de status, quadro atualizado no Playwright desktop/mobile |
+| RF05 Dashboard | Módulo de leitura de Atendimento e adaptador Redis | HIT/MISS/TTL/DEL, fallback, resumo atualizado e p95 medido |
+| RF06 Notificações | Consumidor/repositório Notificações e UI | Persistência, deduplicação, polling, paginação testada nos dois tamanhos |
+| RF07 Histórico | Agregado Histórico e transação de atualização | Valores anteriores/novos, datas, sem redundância e sem entrada órfã no conflito |
+
+## Definition of Done
+
+Código e evidências locais foram produzidos, mas o projeto não deve ser apresentado como entrega acadêmica integralmente concluída enquanto faltarem Jira real, execução remota do pipeline, publicação protegida, rollback comprovado e os dados dos integrantes exigidos pelo formulário.
