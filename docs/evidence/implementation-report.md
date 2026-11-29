@@ -46,6 +46,10 @@ Data: 29/11/2026. Branch: `feat/implementacao-local`. Ambiente: Linux, Node 24.2
 - `58eb0af` Correção de histórico redundante.
 - `37a666f` Documentação, CI e evidências locais.
 - `806c8f5` Módulos Nest de Atendimento e Notificações.
+- `c432d3b` Validação final dos módulos no relatório.
+- `08f94bd` Ajuste do CI e evidência de endpoints.
+
+O commit que contém a versão atual deste relatório é `HEAD`; a lista completa pode ser conferida com `git log --oneline`.
 
 ## Pendências e limites
 
