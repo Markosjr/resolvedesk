@@ -4,6 +4,7 @@ Data: 29/11/2026. Branch: `feat/implementacao-local`. Ambiente: Linux, Node 24.2
 
 ## Resultado observado
 
+- Atendimento e Notificações foram separados em módulos NestJS e usam infraestrutura compartilhada. O rebuild, lint, tipos, 4 testes unitários, OpenAPI e integração pelo proxy passaram novamente após essa separação.
 - Backend NestJS, frontend React/Vite, Prisma/PostgreSQL, Redis cache/Pub/Sub e proxy Nginx implementados. Migração aplicada no startup do backend local; os cinco serviços ficaram saudáveis.
 - Fluxos RF01-07 exercitados em integração via proxy. Chamados, filtros, status, prioridade, responsável removível, histórico, dashboard e notificações funcionaram com dados sintéticos.
 - Cache: TTL positivo, invalidação após criação, resumo atualizado. Redis parado: dashboard respondeu 200 com fallback e readiness retornou `redis: degraded`; criação respondeu 201 e consulta 200. Após retorno e readiness `ok`, nova publicação foi persistida em notificação. Uma publicação feita antes do restabelecimento não foi persistida, coerente com Pub/Sub efêmero.
@@ -42,6 +43,8 @@ Data: 29/11/2026. Branch: `feat/implementacao-local`. Ambiente: Linux, Node 24.2
 - `86bf9cb` Chamados, histórico e interface.
 - `d8ca158` Cache, eventos, métricas e testes.
 - `58eb0af` Correção de histórico redundante.
+- `37a666f` Documentação, CI e evidências locais.
+- `806c8f5` Módulos Nest de Atendimento e Notificações.
 
 ## Pendências e limites
 
