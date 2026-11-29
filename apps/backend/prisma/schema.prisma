@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Chamado {
+  id String @id @default(uuid()) @db.Uuid
+  titulo String @db.VarChar(120)
+  descricao String @db.VarChar(2000)
+  solicitante String @db.VarChar(120)
+  categoria String @db.VarChar(30)
+  prioridade String @db.VarChar(10)
+  status String @default("ABERTO") @db.VarChar(20)
+  responsavel String? @db.VarChar(120)
+  version Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  historico HistoricoChamado[]
+  @@index([status, createdAt])
+  @@index([prioridade, createdAt])
+  @@map("chamados")
+}
+model HistoricoChamado {
+  id String @id @default(uuid()) @db.Uuid
+  chamadoId String @db.Uuid
+  campo String @db.VarChar(30)
+  valorAnterior String? @db.VarChar(120)
+  valorNovo String? @db.VarChar(120)
+  createdAt DateTime @default(now())
+  chamado Chamado @relation(fields:[chamadoId],references:[id])
+  @@index([chamadoId, createdAt])
+  @@map("historico_chamados")
+}
+model Notificacao {
+  id String @id @default(uuid()) @db.Uuid
+  eventId String @unique @db.Uuid
+  chamadoId String @db.Uuid
+  tipo String @db.VarChar(30)
+  mensagem String @db.VarChar(250)
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@map("notificacoes")
+}
