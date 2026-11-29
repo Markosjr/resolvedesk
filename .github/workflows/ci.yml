@@ -27,6 +27,7 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:3489
           COMPOSE_PROJECT_NAME: resolvedesk-ci
+          POSTGRES_PASSWORD: ci_synthetic_only
       - if: always()
         run: docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml logs --tail=100 && docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml down
         env:
