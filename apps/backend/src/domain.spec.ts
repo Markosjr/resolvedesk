@@ -1,0 +1,4 @@
+import { StatusVO } from './domain';
+describe('StatusVO',()=>{it('permite transições previstas',()=>{expect(StatusVO.transicao('ABERTO','EM_ANDAMENTO')).toBe(true);expect(StatusVO.transicao('EM_ANDAMENTO','RESOLVIDO')).toBe(true);expect(StatusVO.transicao('RESOLVIDO','ABERTO')).toBe(true);});it('não cria mudança redundante',()=>expect(StatusVO.transicao('ABERTO','ABERTO')).toBe(false));it('impede transições inválidas e status terminal',()=>{expect(()=>StatusVO.transicao('ABERTO','RESOLVIDO')).toThrow();expect(()=>StatusVO.transicao('CANCELADO','ABERTO')).toThrow();});});
+import { PrioridadeVO } from './domain';
+describe('PrioridadeVO',()=>{it('aceita somente prioridades do domínio',()=>{expect(PrioridadeVO.validar('ALTA')).toBe('ALTA');expect(()=>PrioridadeVO.validar('URGENTE')).toThrow();});});
