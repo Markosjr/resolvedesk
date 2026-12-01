@@ -1,8 +1,9 @@
 # Matriz de rastreabilidade local
 
 Data: 29/11/2026.
-Fonte de requisitos: `ResolveDesk_PRD.md`, preservado integralmente.
-Implementação na branch `feat/implementacao-local`; o commit da evidência é obtido com `git log -1 -- docs/evidence/traceability.md`.
+Fonte de requisitos: [ResolveDesk_PRD.md](../ResolveDesk_PRD.md), com os requisitos e critérios acadêmicos preservados.
+As validações foram registradas originalmente na branch `feat/implementacao-local`; o repositório atual está na branch `main`.
+O histórico desta matriz pode ser consultado com `git log -- docs/evidence/traceability.md`.
 Resultados e comandos em [implementation-report.md](implementation-report.md).
 IDs de gestão locais não representam issues Jira.
 

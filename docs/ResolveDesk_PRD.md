@@ -1,6 +1,10 @@
-# ResolveDesk — PRD e plano de implementação
+# ResolveDesk - PRD e plano de implementação
 
-**Versão:** 1.0 | **Estado:** proposta aprovada quanto ao conceito; detalhes técnicos a validar durante a implementação.
+**Versão:** 1.0 | **Estado:** planejamento de referência.
+
+Este documento preserva o escopo, os critérios de aceite e a rubrica acadêmica do projeto.
+As propostas de tecnologia, backlog e releases não comprovam sua execução.
+O estado de implementação, as evidências e as pendências estão na [matriz de rastreabilidade](evidence/traceability.md) e no [relatório de validação local](evidence/implementation-report.md).
 
 ## 1. Objetivo
 
@@ -75,7 +79,7 @@ Adicionar índices para consultas frequentes, especialmente status e data. Usar 
 | GET /dashboard/resumo | Resumo cacheado |
 | GET /notificacoes | Listar notificações paginadas |
 
-Endpoints operacionais adicionais: `/health/live`, `/health/ready`, `/metrics` (métricas acessíveis somente internamente). Swagger em `/api/docs`, sujeito à mesma proteção de acesso da demonstração. Gerar e versionar `docs/openapi.yaml` ou JSON equivalente a partir da aplicação e validar a consistência no pipeline.
+Endpoints operacionais adicionais: `/health/live`, `/health/ready`, `/metrics` (métricas acessíveis somente internamente). Swagger em `/api/docs`, sujeito à mesma proteção de acesso da demonstração. Gerar e versionar `docs/openapi.json` a partir da aplicação e validar a consistência no pipeline.
 
 ## 4. Redis, eventos e qualidade
 
@@ -105,15 +109,16 @@ Quality Scenarios devem descrever fonte, estímulo, ambiente, artefato, resposta
 
 ## 5. Matriz de rastreabilidade da rubrica
 
-Cada linha corresponde a um critério da imagem fornecida. Os caminhos são entregáveis planejados, ainda não existentes no repositório. Status inicial de todas as linhas: **A fazer**.
+Cada linha corresponde a um critério da rubrica acadêmica fornecida.
+Os caminhos identificam os entregáveis previstos; seu estado atual e os limites de comprovação constam na [matriz de rastreabilidade](evidence/traceability.md).
 
 | ID | Disciplina / critério | Pontos | Entregável e caminho proposto | Evidência de aceite |
 |---|---|---:|---|---|
 | ARQ01 | Arquitetura — documentação arquitetural | 0,5 | `docs/architecture/c4-context.md`, `c4-container.md`, `docs/adr/`, `docs/quality/quality-scenarios.md` | Diagramas renderizados, ADR monólito vs. alternativas e cenários mensuráveis de desempenho/disponibilidade. |
 | ARQ02 | Arquitetura — estilos arquiteturais e DDD | 1,0 | `docs/architecture/context-map.md`, `domain-model.md`, módulos de domínio | Context Map com domínios/subdomínios, fronteiras de bounded contexts, entidades, VOs, aggregates e testes de invariantes de Atendimento. |
-| ARQ03 | Arquitetura — integração, APIs e dados | 0,5 | `docs/openapi.yaml`, `docs/adr/002-postgresql.md` | Swagger acessível, rotas testadas, decisão do banco com alternativas e trade-offs. |
+| ARQ03 | Arquitetura — integração, APIs e dados | 0,5 | `docs/openapi.json`, `docs/adr/002-postgresql.md` | Swagger acessível, rotas testadas, decisão do banco com alternativas e trade-offs. |
 | ARQ04 | Arquitetura — atributos de qualidade, resiliência e observabilidade | 0,5 | `docs/quality/slos-slis.md`, `resilience.md`, `observability.md` e código | SLOs/SLIs, retry/timeout/circuit breaker demonstrados em teste, métricas e logs observáveis. |
-| ARQ05 | Arquitetura — entrega contínua | 0,5 | `.github/workflows/ci-cd.yml`, `docs/operations/deployment.md`, `runbook.md` | Execução real do pipeline build/test/deploy, estratégia simples e rollback testado, runbook de incidentes. |
+| ARQ05 | Arquitetura — entrega contínua | 0,5 | `.github/workflows/ci.yml`, `docs/operations/deployment.md`, `runbook.md` | Execução real do pipeline build/test/deploy, estratégia simples e rollback testado, runbook de incidentes. |
 | BE01 | Back-end — cache distribuído Redis | 1,0 | Módulo cache, dashboard e invalidação | MISS, HIT, TTL verificável, DEL após update e novo MISS com dados atualizados; teste de integração com Redis real. |
 | BE02 | Back-end — mensageria e assinatura de eventos | 0,5 | Publisher Redis e subscriber de Notificações | Logs de publish/consume com mesmo eventId, notificação persistida e visível. |
 | BE03 | Back-end — Docker Compose e Nginx | 1,0 | `docker-compose.yml`, `nginx/`, Dockerfiles | `docker compose up --build`, serviços saudáveis, UI e API acessíveis via proxy, sem exposição direta de banco e Redis. |
@@ -161,7 +166,10 @@ Registrar bugs como issues conforme forem encontrados. Vincular IDs reais do Jir
 
 GitHub Actions: pull request/push executam lint, testes unitários, integração com PostgreSQL e Redis reais, build e validação Compose/OpenAPI; somente branch principal ou tag aprovada pode executar deploy. Publicar imagens versionadas ou usar artefatos equivalentes. Estratégia proposta: deploy simples em um host com Docker Compose e HTTPS, com health check pós-deploy, backup antes de migrations relevantes e retorno à versão de imagem anterior se houver falha. Migrations devem ser compatíveis com rollback de aplicação; não reverter dados automaticamente sem plano específico.
 
-Provedor de hospedagem, domínio/URL, credenciais, acesso ao Jira e repositório ainda não definidos. Sem esses recursos, é possível implementar e testar localmente e preparar o workflow, mas não declarar deploy público nem evidência do Jira concluídos. Não provisionar serviços pagos nem enviar credenciais ao Git sem autorização.
+Provedor de hospedagem, domínio/URL pública, credenciais e acesso ao Jira dependem de definição e autorização.
+O repositório está em https://github.com/Markosjr/resolvedesk.
+A implementação e os testes locais, assim como a existência do workflow, não comprovam deploy público, execução remota do pipeline ou gestão no Jira.
+Não provisionar serviços pagos nem enviar credenciais ao Git sem autorização.
 
 Runbook: diagnóstico de indisponibilidade, `docker compose ps`, logs, health checks, falha Redis (degradação), falha PostgreSQL, recuperação/reinício controlado, backup/restauração e rollback. Registrar o exercício real de recuperação.
 
@@ -185,11 +193,11 @@ Evidências em `docs/evidence/`: logs sanitizados, capturas, resultados de teste
 
 Uma issue só é concluída quando código/documentação correspondente estiver versionado, critérios de aceite verificados, testes aplicáveis passarem, evidências forem registradas e Jira atualizado. A entrega final requer README com execução local, arquitetura resumida, links de documentação, URL do site e GitHub, versões e limitações conhecidas. Preencher nomes completos dos integrantes e links no formulário acadêmico, sem inventar nomes.
 
-## 10. Instruções para o agente de desenvolvimento
+## 10. Diretrizes de desenvolvimento e evidências
 
-1. Inspecionar o diretório e instruções AGENTS.md aplicáveis antes de alterar arquivos. Não sobrescrever trabalho existente.
-2. Usar este PRD como fonte de escopo. Criar plano por releases e mapear IDs da rubrica para tarefas. Identificar dependências e decisões abertas.
-3. Implementar incrementalmente, começando pela fundação e pelos testes. Preferir uma arquitetura simples, sem abstrações ou dependências desnecessárias.
-4. Se utilizar agentes paralelos, separar responsabilidades: infraestrutura/API de base primeiro, depois domínio/API, interface e testes/documentação em caminhos claros; integrar com revisão e evitar alterações concorrentes nos mesmos arquivos.
-5. Não criar credenciais, serviços pagos, contas Jira ou publicar sem recursos e autorização apropriados. Usar `.env.example` sem segredos; proteger a demonstração publicada.
-6. Executar testes reais e registrar resultados, inclusive falhas. Atualizar matriz e indicar itens externos ainda pendentes. Não declarar entrega completa se houver critérios sem comprovação.
+- Implementar incrementalmente, com testes e rastreabilidade entre tarefas e critérios da rubrica.
+- Preservar trabalho existente e preferir uma arquitetura simples, sem abstrações ou dependências desnecessárias.
+- Usar `.env.example` sem segredos e proteger a demonstração publicada.
+Não criar contas, credenciais ou serviços pagos nem publicar sem autorização apropriada.
+- Executar testes reais e registrar os resultados, inclusive falhas.
+Manter a matriz atualizada e indicar dependências externas; não declarar entrega completa enquanto houver critérios sem comprovação.

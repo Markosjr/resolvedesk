@@ -13,6 +13,7 @@
 - Notificação recebida até persistência: 56 eventos correlacionados, p95 6 ms e máximo 12 ms, abaixo da meta de 2 s.
 
 Os três alvos foram atingidos nessas amostras locais. Não se presume disponibilidade mensal, capacidade de produção ou garantia de entrega Pub/Sub.
-Comandos, ambiente, amostra e limitações: `docs/evidence/implementation-report.md`, `dashboard-10min.json` e `notification-latency.json`.
-
-Para repetir a janela, use o ambiente exclusivo de testes ativo: `BASE_URL=http://127.0.0.1:3489 python3 tests/performance/dashboard.py --duration 600 --rate 5 --output docs/evidence/dashboard-10min.json`.
+Comandos, ambiente, amostra e limitações estão no [relatório de validação local](../evidence/implementation-report.md#desempenho-local-medido).
+Resultados brutos: [dashboard](../evidence/dashboard-10min.json) e [notificações](../evidence/notification-latency.json).
+Para repetir a janela, mantenha o [ambiente exclusivo de testes](../operations/runbook.md#dados-e-ambiente-de-testes) ativo e use o comando do relatório.
+Use um caminho de saída local diferente para preservar a evidência histórica versionada.

@@ -1,20 +1,35 @@
 # ResolveDesk
 
-Central acadêmica de chamados internos, com dados fictícios. Monólito NestJS + React, PostgreSQL, Redis e Nginx. A demonstração local não tem autenticação; mantenha o proxy somente em loopback.
+Central acadêmica de chamados internos com listagem, Kanban, histórico, dashboard e notificações.
+Monólito modular NestJS e React, com PostgreSQL, Redis e Nginx.
+Utiliza dados fictícios e não possui autenticação de usuários.
 
-## Executar
+## Executar localmente
+
+Requisitos: Docker e Docker Compose.
 
 ```bash
 cp .env.example .env
-# substitua POSTGRES_PASSWORD por valor local exclusivo e mantenha DATABASE_URL coerente se executar fora do Compose
-docker compose up -d --build
-docker compose ps
-curl http://127.0.0.1:3488/api/v1/dashboard/resumo
 ```
 
-UI: http://127.0.0.1:3488. Swagger: http://127.0.0.1:3488/api/docs. A inicialização do backend executa `prisma migrate deploy`. Somente Nginx publica porta no host. O volume `resolvedesk_pgdata` é exclusivo e preservado por `docker compose down`.
+Defina uma senha local exclusiva em `POSTGRES_PASSWORD` antes de iniciar:
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+- Interface: http://127.0.0.1:3488
+- Swagger: http://127.0.0.1:3488/api/docs
+- API: http://127.0.0.1:3488/api/v1/dashboard/resumo
+
+Somente Nginx publica porta no host, vinculada ao loopback.
+O backend aplica as migrations na inicialização; o seed é opcional.
+Consulte o [runbook](docs/operations/runbook.md) para dados de exemplo, preservação de volumes e operação.
 
 ## Desenvolvimento e testes
+
+Com Node.js 24 e npm:
 
 ```bash
 npm ci
@@ -24,34 +39,37 @@ npm run typecheck
 npm test
 npm run build
 npm run openapi:check
-npm run format:check
 npm audit
 ```
 
-Integração completa, com PostgreSQL e Redis exclusivos e proxy em `127.0.0.1:3489`:
+Para executar Prisma fora do Compose, configure `DATABASE_URL` para um PostgreSQL exclusivo, com credenciais coerentes com o banco.
+
+A integração completa utiliza PostgreSQL e Redis exclusivos do projeto Compose `resolvedesk-ci`, com proxy em `127.0.0.1:3489`:
 
 ```bash
 bash tests/e2e/run-ci.sh
-# depois dos testes, sem remover o volume sintético:
-POSTGRES_PASSWORD=ci_synthetic_only docker compose -p resolvedesk-ci -f docker-compose.yml -f tests/e2e/compose.yml down
 ```
 
-O teste de navegador requer Google Chrome oficial em `/usr/bin/google-chrome` ou `PLAYWRIGHT_CHROME_PATH` apontando para instalação compatível. A configuração mantém `chromiumSandbox: true`; não desative o sandbox para contornar falhas do ambiente. Os seis testes executam fluxos desktop/mobile, validação, teclado e paginação de notificações.
+O comando inclui seis testes de navegador desktop/mobile.
+É necessário Google Chrome em `/usr/bin/google-chrome` ou uma instalação compatível indicada por `PLAYWRIGHT_CHROME_PATH`.
+O sandbox do Chromium deve permanecer habilitado.
+Para repetir apenas o navegador com o ambiente de testes ativo, execute `npm run test:browser`.
+O [runbook](docs/operations/runbook.md) descreve como encerrar esse ambiente sem apagar seus dados.
 
-A medição opcional de dez minutos, enquanto o ambiente de teste estiver ativo:
+## Documentação
 
-```bash
-BASE_URL=http://127.0.0.1:3489 python3 tests/performance/dashboard.py --duration 600 --rate 5 --output docs/evidence/dashboard-10min.json
-```
+- [Requisitos e rubrica acadêmica](docs/ResolveDesk_PRD.md)
+- Arquitetura: [contexto C4](docs/architecture/c4-context.md), [containers C4](docs/architecture/c4-container.md), [Context Map](docs/architecture/context-map.md) e [modelo de domínio](docs/architecture/domain-model.md)
+- [Decisões arquiteturais](docs/adr/), [qualidade](docs/quality/) e [operação](docs/operations/runbook.md)
+- [Rastreabilidade acadêmica](docs/evidence/traceability.md) e [relatório de validação local](docs/evidence/implementation-report.md)
+- [Planejamento e releases](docs/management/releases.md)
 
-Para usar Prisma fora do Compose, configure `DATABASE_URL` para PostgreSQL exclusivo. Testes de integração e navegador usam exclusivamente o Compose `resolvedesk-ci` em `127.0.0.1:3489`. Execute `tests/e2e/run-ci.sh` para subir e verificar o ambiente de teste; ele preserva os volumes sintéticos. Depois, `npm run test:browser` executa Playwright com Google Chrome instalado em `/usr/bin/google-chrome` (ajustável por `PLAYWRIGHT_CHROME_PATH`). Não execute `docker compose down -v` se quiser preservar os dados. O seed explícito está em `apps/backend/prisma/seed.mjs` e não roda automaticamente. Em um banco Compose recém-criado: `docker compose exec backend ../../node_modules/.bin/prisma db seed`. Ele se recusa a inserir dados quando já existem chamados.
+## Estado e limitações
 
-## Arquitetura e limites
+RF01 a RF07 possuem implementação e validação local registradas no relatório.
+Redis é auxiliar; Pub/Sub pode perder eventos e não oferece entrega garantida.
+A demonstração deve permanecer em loopback; publicação exige HTTPS e proteção de acesso, conforme o [plano de implantação](docs/operations/deployment.md).
 
-[Contexto C4](docs/architecture/c4-context.md), [containers C4](docs/architecture/c4-container.md), [modelo de domínio](docs/architecture/domain-model.md), [ADRs](docs/adr), [qualidade](docs/quality), [operação](docs/operations/runbook.md) e [rastreabilidade](docs/evidence/traceability.md). Redis é auxiliar; Pub/Sub pode perder eventos. O ambiente local é uma demonstração sem autenticação de usuário. Publicação exige HTTPS e proteção de acesso, além de recursos externos autorizados.
-
-## Estado da entrega
-
-RF01 a RF07 implementados e validados localmente. A rodada final passou com 45 testes unitários, seis testes de navegador sem ignorados, integração real e auditoria sem vulnerabilidades conhecidas. A janela local de 10 minutos teve 2.999 respostas HTTP 200 e p95 do dashboard de 4,225 ms.
-
-[Relatório e evidências](docs/evidence/implementation-report.md). Jira real, execução remota do CI, tags/releases, deploy público e exercício completo de rollback/backup continuam pendentes. Não há repositório remoto ou URL pública configurados, e os nomes dos integrantes devem ser preenchidos pelos responsáveis na entrega acadêmica.
+Repositório: https://github.com/Markosjr/resolvedesk.
+Jira real, execução remota do CI, tags/releases, deploy público e exercício completo de rollback/backup permanecem sem comprovação na documentação de entrega.
+Os responsáveis devem fornecer os nomes dos integrantes e os links exigidos pelo formulário acadêmico.

@@ -1,10 +1,10 @@
 # Relatório de implementação local
 
-Data: 29/11/2026. Branch: `feat/implementacao-local`.
-Cópia de implementação: `/home/marcosjunior/Projetos/.resolvedesk-implementacao`.
+Data das validações registradas: 29/11/2026.
+A implementação foi validada originalmente na branch `feat/implementacao-local`; o repositório atual está na branch `main`.
+Este relatório registra aquela rodada local, não uma nova execução de testes.
 Demonstração local: http://127.0.0.1:3488.
 Testes: projeto Compose `resolvedesk-ci`, proxy em http://127.0.0.1:3489, rede e volume próprios.
-A branch `main` e o PRD original foram preservados, sem merge ou publicação.
 
 ## Entrega
 
@@ -55,7 +55,6 @@ Essas amostras não comprovam disponibilidade mensal, capacidade sob concorrênc
 ## Falhas encontradas e resolução
 
 - O primeiro scaffold tinha schema Prisma inválido e histórico redundante quando responsável era omitido. Ambos foram corrigidos e possuem validação de regressão.
-- A consolidação foi interrompida pelo limite de uso do agente; as alterações foram preservadas e a validação final foi retomada sem perda de trabalho.
 - Prisma 6 e, inicialmente, Prisma 7 apresentaram alertas transitivos. A correção final mantém Prisma 7.10.1, atualiza `effect` da cadeia de configuração para 3.22.5 por override limitado e validado, atualiza `typescript-eslint` e alinha Jest/ts-jest à major 29. O lockfile foi regenerado pelo npm, deduplicado e confirmado com `npm ci`, migrations, build e testes reais.
 - A primeira suíte de navegador tinha seletor ambíguo e um caso ignorado em mobile. O seletor foi corrigido e os seis casos agora executam nos dois tamanhos, sem ignorados.
 - Testes de falha Redis são restritos ao Compose-ci e restauram o serviço em `finally`. Pub/Sub pode perder mensagens durante a indisponibilidade; isso não é mascarado como entrega garantida.
@@ -67,4 +66,5 @@ Essas amostras não comprovam disponibilidade mensal, capacidade sob concorrênc
 - Deploy público protegido por HTTPS, acesso do avaliador e rollback no host de publicação dependem de destino e autorização.
 - Tags e releases acadêmicas ainda precisam ser criadas nos marcos aprovados; não foram fabricadas retrospectivamente.
 - Backup/restauração e rollback estão descritos no runbook, mas o exercício operacional completo ainda não está comprovado.
-- Nenhuma conta, serviço pago, remoto ou publicação foi criada. Nenhum serviço de outro projeto foi alterado.
+- Repositório remoto configurado: https://github.com/Markosjr/resolvedesk.
+A configuração do remoto não comprova execução do CI, deploy público ou atendimento das pendências acima.
